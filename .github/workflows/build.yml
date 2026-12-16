@@ -1,0 +1,24 @@
+name: Currency converter
+
+on:
+  push: # 파일이 올라갈 때마다 자동 실행
+  workflow_dispatch: # Actions 탭에서 수동 실행 버튼 생성
+
+jobs:
+  build:
+    # 맥(macOS)용 실행 파일을 만들려면 macos-latest
+    # 리눅스(Ubuntu)용 실행 파일을 만들려면 ubuntu-latest
+    runs-on: macos-latest
+
+    steps:
+      - name: 코드 가져오기
+        uses: actions/checkout@v6
+
+      - name: Swift 파일 컴파일
+        run: swiftc main.swift -o my_program
+
+      - name: 컴파일된 결과물 저장
+        uses: actions/upload-artifact@v6
+        with:
+          name: compiled-result
+          path: my_program

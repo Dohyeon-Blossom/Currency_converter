@@ -1,24 +1,73 @@
-name: Currency_converter
+name: Build iOS IPA
 
 on:
-  push: # 파일이 올라갈 때마다 자동 실행
-  workflow_dispatch: # Actions 탭에서 수동 실행 버튼 생성
+  push:
+  workflow_dispatch:
 
 jobs:
   build:
-    # 맥(macOS)용 실행 파일을 만들려면 macos-latest
-    # 리눅스(Ubuntu)용 실행 파일을 만들려면 ubuntu-latest
-    runs-on: macos-latest
+    runs-on: macos-26
 
     steps:
       - name: 코드 가져오기
         uses: actions/checkout@v6
 
-      - name: Swift 파일 컴파일
-        run: swiftc Currency_converter.swift -o my_program
+      - name: XcodeGen 설치
+        run: brew list xcodegen &>/dev/null || brew install xcodegen
 
-      - name: 컴파일된 결과물 저장
+      - name: Xcode 프로젝트 생성
+        run: |
+          mkdir -p Sources
+          cp Currency_converter.swift Sources/
+
+          cat << 'EOF' > project.yml
+          name: CurrencyConverter
+          options:
+            bundleIdPrefix: com.example
+            deploymentTarget:
+              iOS: "26.0"
+          targets:
+            CurrencyConverter:
+              type: application
+              platform: iOS
+              sources:
+                - path: Sources
+              settings:
+                base:
+                  PRODUCT_BUNDLE_IDENTIFIER: com.example.CurrencyConverter
+                  GENERATE_INFOPLIST_FILE: YES
+                  INFOPLIST_KEY_CFBundleDisplayName: "Currency Converter"
+                  INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+                  INFOPLIST_KEY_UILaunchScreen_Generation: YES
+                  INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+                  SWIFT_VERSION: "5.0"
+                  CODE_SIGNING_ALLOWED: NO
+                  CODE_SIGNING_REQUIRED: NO
+                  CODE_SIGN_IDENTITY: ""
+          EOF
+
+          xcodegen generate
+
+      - name: iOS 앱 빌드 및 IPA 생성
+        run: |
+          xcodebuild \
+            -project CurrencyConverter.xcodeproj \
+            -scheme CurrencyConverter \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/CurrencyConverter.app Payload/
+          zip -r CurrencyConverter.ipa Payload
+
+      - name: IPA 파일 업로드
         uses: actions/upload-artifact@v6
         with:
-          name: compiled-result
-          path: my_program
+          name: CurrencyConverter-ipa
+          path: CurrencyConverter.ipa

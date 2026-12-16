@@ -1,6 +1,10 @@
 import SwiftUI
 import UIKit
 
+// MARK: - Optional Default Korea Eximbank API Key
+// 빌드 전에 미리 넣고 싶다면 아래에 입력하거나, 비워두고 앱 내 [설정]에서 직접 입력할 수 있습니다.
+private let defaultEximAuthKey = ""
+
 // MARK: - App Entry Point
 @main
 struct CurrencyCalcApp: App {
@@ -12,63 +16,82 @@ struct CurrencyCalcApp: App {
     }
 }
 
+// MARK: - Flag Presentation Style
+enum FlagRenderStyle: Equatable {
+    case fillCenter
+    case fillLeading
+    case fitOnColor(Color)
+}
+
 // MARK: - Currency Model & Catalog
 struct CurrencyInfo: Identifiable, Hashable {
     var id: String { code }
     let code: String
+    let isoCode: String
     let nameKR: String
     let nameEN: String
     let flag: String
     let isZeroDecimal: Bool
+    let flagStyle: FlagRenderStyle
+
+    static func == (lhs: CurrencyInfo, rhs: CurrencyInfo) -> Bool {
+        lhs.code == rhs.code
+    }
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(code)
+    }
 }
 
 enum CurrencyCatalog {
     static let all: [CurrencyInfo] = [
-        CurrencyInfo(code: "KRW", nameKR: "대한민국 원", nameEN: "South Korean Won", flag: "🇰🇷", isZeroDecimal: true),
-        CurrencyInfo(code: "USD", nameKR: "미국 달러", nameEN: "US Dollar", flag: "🇺🇸", isZeroDecimal: false),
-        CurrencyInfo(code: "CNY", nameKR: "중국 위안화", nameEN: "Chinese Yuan", flag: "🇨🇳", isZeroDecimal: false),
-        CurrencyInfo(code: "EUR", nameKR: "유로", nameEN: "Euro", flag: "🇪🇺", isZeroDecimal: false),
-        CurrencyInfo(code: "JPY", nameKR: "일본 엔화", nameEN: "Japanese Yen", flag: "🇯🇵", isZeroDecimal: true),
-        CurrencyInfo(code: "VND", nameKR: "베트남 동", nameEN: "Vietnamese Dong", flag: "🇻🇳", isZeroDecimal: true),
-        CurrencyInfo(code: "THB", nameKR: "태국 바트", nameEN: "Thai Baht", flag: "🇹🇭", isZeroDecimal: false),
-        CurrencyInfo(code: "RUB", nameKR: "러시아 루블", nameEN: "Russian Ruble", flag: "🇷🇺", isZeroDecimal: false),
-        CurrencyInfo(code: "PHP", nameKR: "필리핀 페소", nameEN: "Philippine Peso", flag: "🇵🇭", isZeroDecimal: false),
-        CurrencyInfo(code: "HKD", nameKR: "홍콩 달러", nameEN: "Hong Kong Dollar", flag: "🇭🇰", isZeroDecimal: false),
-        CurrencyInfo(code: "UZS", nameKR: "우즈베키스탄 숨", nameEN: "Uzbekistan Som", flag: "🇺🇿", isZeroDecimal: true),
-        CurrencyInfo(code: "TWD", nameKR: "신 타이완 달러", nameEN: "New Taiwan Dollar", flag: "🇹🇼", isZeroDecimal: false),
-        CurrencyInfo(code: "GBP", nameKR: "영국 파운드", nameEN: "British Pound", flag: "🇬🇧", isZeroDecimal: false),
-        CurrencyInfo(code: "CAD", nameKR: "캐나다 달러", nameEN: "Canadian Dollar", flag: "🇨🇦", isZeroDecimal: false),
-        CurrencyInfo(code: "AUD", nameKR: "호주 달러", nameEN: "Australian Dollar", flag: "🇦🇺", isZeroDecimal: false),
-        CurrencyInfo(code: "CHF", nameKR: "스위스 프랑", nameEN: "Swiss Franc", flag: "🇨🇭", isZeroDecimal: false),
-        CurrencyInfo(code: "SGD", nameKR: "싱가포르 달러", nameEN: "Singapore Dollar", flag: "🇸🇬", isZeroDecimal: false),
-        CurrencyInfo(code: "MYR", nameKR: "말레이시아 링깃", nameEN: "Malaysian Ringgit", flag: "🇲🇾", isZeroDecimal: false),
-        CurrencyInfo(code: "IDR", nameKR: "인도네시아 루피아", nameEN: "Indonesian Rupiah", flag: "🇮🇩", isZeroDecimal: true),
-        CurrencyInfo(code: "NZD", nameKR: "뉴질랜드 달러", nameEN: "New Zealand Dollar", flag: "🇳🇿", isZeroDecimal: false),
-        CurrencyInfo(code: "INR", nameKR: "인도 루피", nameEN: "Indian Rupee", flag: "🇮🇳", isZeroDecimal: false),
-        CurrencyInfo(code: "MXN", nameKR: "멕시코 페소", nameEN: "Mexican Peso", flag: "🇲🇽", isZeroDecimal: false),
-        CurrencyInfo(code: "BRL", nameKR: "브라질 헤알", nameEN: "Brazilian Real", flag: "🇧🇷", isZeroDecimal: false),
-        CurrencyInfo(code: "TRY", nameKR: "튀르키예 리라", nameEN: "Turkish Lira", flag: "🇹🇷", isZeroDecimal: false),
-        CurrencyInfo(code: "AED", nameKR: "아랍에미리트 디르함", nameEN: "UAE Dirham", flag: "🇦🇪", isZeroDecimal: false),
-        CurrencyInfo(code: "SAR", nameKR: "사우디 리얄", nameEN: "Saudi Riyal", flag: "🇸🇦", isZeroDecimal: false),
-        CurrencyInfo(code: "SEK", nameKR: "스웨덴 크로나", nameEN: "Swedish Krona", flag: "🇸🇪", isZeroDecimal: false),
-        CurrencyInfo(code: "NOK", nameKR: "노르웨이 크로네", nameEN: "Norwegian Krone", flag: "🇳🇴", isZeroDecimal: false),
-        CurrencyInfo(code: "DKK", nameKR: "덴마크 크로네", nameEN: "Danish Krone", flag: "🇩🇰", isZeroDecimal: false),
-        CurrencyInfo(code: "PLN", nameKR: "폴란드 즈워티", nameEN: "Polish Zloty", flag: "🇵🇱", isZeroDecimal: false),
-        CurrencyInfo(code: "CZK", nameKR: "체코 코루나", nameEN: "Czech Koruna", flag: "🇨🇿", isZeroDecimal: false),
-        CurrencyInfo(code: "HUF", nameKR: "헝가리 포린트", nameEN: "Hungarian Forint", flag: "🇭🇺", isZeroDecimal: true),
-        CurrencyInfo(code: "ZAR", nameKR: "남아프리카 랜드", nameEN: "South African Rand", flag: "🇿🇦", isZeroDecimal: false),
-        CurrencyInfo(code: "EGP", nameKR: "이집트 파운드", nameEN: "Egyptian Pound", flag: "🇪🇬", isZeroDecimal: false),
-        CurrencyInfo(code: "KZT", nameKR: "카자흐스탄 텡게", nameEN: "Kazakhstani Tenge", flag: "🇰🇿", isZeroDecimal: false),
-        CurrencyInfo(code: "MNT", nameKR: "몽골 투그릭", nameEN: "Mongolian Tugrik", flag: "🇲🇳", isZeroDecimal: true),
-        CurrencyInfo(code: "KHR", nameKR: "캄보디아 리엘", nameEN: "Cambodian Riel", flag: "🇰🇭", isZeroDecimal: true),
-        CurrencyInfo(code: "NPR", nameKR: "네팔 루피", nameEN: "Nepalese Rupee", flag: "🇳🇵", isZeroDecimal: false),
-        CurrencyInfo(code: "ILS", nameKR: "이스라엘 셰켈", nameEN: "Israeli Shekel", flag: "🇮🇱", isZeroDecimal: false),
-        CurrencyInfo(code: "MOP", nameKR: "마카오 파타카", nameEN: "Macanese Pataca", flag: "🇲🇴", isZeroDecimal: false)
+        CurrencyInfo(code: "KRW", isoCode: "kr", nameKR: "대한민국 원", nameEN: "South Korean Won", flag: "🇰🇷", isZeroDecimal: true, flagStyle: .fitOnColor(.white)),
+        CurrencyInfo(code: "USD", isoCode: "us", nameKR: "미국 달러", nameEN: "US Dollar", flag: "🇺🇸", isZeroDecimal: false, flagStyle: .fillLeading),
+        CurrencyInfo(code: "CNY", isoCode: "cn", nameKR: "중국 위안화", nameEN: "Chinese Yuan", flag: "🇨🇳", isZeroDecimal: false, flagStyle: .fillLeading),
+        CurrencyInfo(code: "EUR", isoCode: "eu", nameKR: "유로", nameEN: "Euro", flag: "🇪🇺", isZeroDecimal: false, flagStyle: .fitOnColor(Color(red: 0.0, green: 0.20, blue: 0.60))),
+        CurrencyInfo(code: "JPY", isoCode: "jp", nameKR: "일본 엔화", nameEN: "Japanese Yen", flag: "🇯🇵", isZeroDecimal: true, flagStyle: .fitOnColor(.white)),
+        CurrencyInfo(code: "VND", isoCode: "vn", nameKR: "베트남 동", nameEN: "Vietnamese Dong", flag: "🇻🇳", isZeroDecimal: true, flagStyle: .fitOnColor(Color(red: 0.85, green: 0.15, blue: 0.11))),
+        CurrencyInfo(code: "THB", isoCode: "th", nameKR: "태국 바트", nameEN: "Thai Baht", flag: "🇹🇭", isZeroDecimal: false, flagStyle: .fillCenter),
+        CurrencyInfo(code: "RUB", isoCode: "ru", nameKR: "러시아 루블", nameEN: "Russian Ruble", flag: "🇷🇺", isZeroDecimal: false, flagStyle: .fillCenter),
+        CurrencyInfo(code: "PHP", isoCode: "ph", nameKR: "필리핀 페소", nameEN: "Philippine Peso", flag: "🇵🇭", isZeroDecimal: false, flagStyle: .fillLeading),
+        CurrencyInfo(code: "HKD", isoCode: "hk", nameKR: "홍콩 달러", nameEN: "Hong Kong Dollar", flag: "🇭🇰", isZeroDecimal: false, flagStyle: .fitOnColor(Color(red: 0.87, green: 0.16, blue: 0.06))),
+        CurrencyInfo(code: "UZS", isoCode: "uz", nameKR: "우즈베키스탄 숨", nameEN: "Uzbekistan Som", flag: "🇺🇿", isZeroDecimal: true, flagStyle: .fillCenter),
+        CurrencyInfo(code: "TWD", isoCode: "tw", nameKR: "신 타이완 달러", nameEN: "New Taiwan Dollar", flag: "🇹🇼", isZeroDecimal: false, flagStyle: .fillLeading),
+        CurrencyInfo(code: "GBP", isoCode: "gb", nameKR: "영국 파운드", nameEN: "British Pound", flag: "🇬🇧", isZeroDecimal: false, flagStyle: .fillCenter),
+        CurrencyInfo(code: "CAD", isoCode: "ca", nameKR: "캐나다 달러", nameEN: "Canadian Dollar", flag: "🇨🇦", isZeroDecimal: false, flagStyle: .fillCenter),
+        CurrencyInfo(code: "AUD", isoCode: "au", nameKR: "호주 달러", nameEN: "Australian Dollar", flag: "🇦🇺", isZeroDecimal: false, flagStyle: .fillLeading),
+        CurrencyInfo(code: "CHF", isoCode: "ch", nameKR: "스위스 프랑", nameEN: "Swiss Franc", flag: "🇨🇭", isZeroDecimal: false, flagStyle: .fitOnColor(Color(red: 0.84, green: 0.17, blue: 0.12))),
+        CurrencyInfo(code: "SGD", isoCode: "sg", nameKR: "싱가포르 달러", nameEN: "Singapore Dollar", flag: "🇸🇬", isZeroDecimal: false, flagStyle: .fillLeading),
+        CurrencyInfo(code: "MYR", isoCode: "my", nameKR: "말레이시아 링깃", nameEN: "Malaysian Ringgit", flag: "🇲🇾", isZeroDecimal: false, flagStyle: .fillLeading),
+        CurrencyInfo(code: "IDR", isoCode: "id", nameKR: "인도네시아 루피아", nameEN: "Indonesian Rupiah", flag: "🇮🇩", isZeroDecimal: true, flagStyle: .fillCenter),
+        CurrencyInfo(code: "NZD", isoCode: "nz", nameKR: "뉴질랜드 달러", nameEN: "New Zealand Dollar", flag: "🇳🇿", isZeroDecimal: false, flagStyle: .fillLeading),
+        CurrencyInfo(code: "INR", isoCode: "in", nameKR: "인도 루피", nameEN: "Indian Rupee", flag: "🇮🇳", isZeroDecimal: false, flagStyle: .fillCenter),
+        CurrencyInfo(code: "MXN", isoCode: "mx", nameKR: "멕시코 페소", nameEN: "Mexican Peso", flag: "🇲🇽", isZeroDecimal: false, flagStyle: .fillCenter),
+        CurrencyInfo(code: "BRL", isoCode: "br", nameKR: "브라질 헤알", nameEN: "Brazilian Real", flag: "🇧🇷", isZeroDecimal: false, flagStyle: .fillCenter),
+        CurrencyInfo(code: "TRY", isoCode: "tr", nameKR: "튀르키예 리라", nameEN: "Turkish Lira", flag: "🇹🇷", isZeroDecimal: false, flagStyle: .fillCenter),
+        CurrencyInfo(code: "AED", isoCode: "ae", nameKR: "아랍에미리트 디르함", nameEN: "UAE Dirham", flag: "🇦🇪", isZeroDecimal: false, flagStyle: .fillLeading),
+        CurrencyInfo(code: "SAR", isoCode: "sa", nameKR: "사우디 리얄", nameEN: "Saudi Riyal", flag: "🇸🇦", isZeroDecimal: false, flagStyle: .fillCenter),
+        CurrencyInfo(code: "SEK", isoCode: "se", nameKR: "스웨덴 크로나", nameEN: "Swedish Krona", flag: "🇸🇪", isZeroDecimal: false, flagStyle: .fillCenter),
+        CurrencyInfo(code: "NOK", isoCode: "no", nameKR: "노르웨이 크로네", nameEN: "Norwegian Krone", flag: "🇳🇴", isZeroDecimal: false, flagStyle: .fillCenter),
+        CurrencyInfo(code: "DKK", isoCode: "dk", nameKR: "덴마크 크로네", nameEN: "Danish Krone", flag: "🇩🇰", isZeroDecimal: false, flagStyle: .fillCenter),
+        CurrencyInfo(code: "PLN", isoCode: "pl", nameKR: "폴란드 즈워티", nameEN: "Polish Zloty", flag: "🇵🇱", isZeroDecimal: false, flagStyle: .fillCenter),
+        CurrencyInfo(code: "CZK", isoCode: "cz", nameKR: "체코 코루나", nameEN: "Czech Koruna", flag: "🇨🇿", isZeroDecimal: false, flagStyle: .fillLeading),
+        CurrencyInfo(code: "HUF", isoCode: "hu", nameKR: "헝가리 포린트", nameEN: "Hungarian Forint", flag: "🇭🇺", isZeroDecimal: true, flagStyle: .fillCenter),
+        CurrencyInfo(code: "ZAR", isoCode: "za", nameKR: "남아프리카 랜드", nameEN: "South African Rand", flag: "🇿🇦", isZeroDecimal: false, flagStyle: .fillLeading),
+        CurrencyInfo(code: "EGP", isoCode: "eg", nameKR: "이집트 파운드", nameEN: "Egyptian Pound", flag: "🇪🇬", isZeroDecimal: false, flagStyle: .fillCenter),
+        CurrencyInfo(code: "KZT", isoCode: "kz", nameKR: "카자흐스탄 텡게", nameEN: "Kazakhstani Tenge", flag: "🇰🇿", isZeroDecimal: false, flagStyle: .fillCenter),
+        CurrencyInfo(code: "MNT", isoCode: "mn", nameKR: "몽골 투그릭", nameEN: "Mongolian Tugrik", flag: "🇲🇳", isZeroDecimal: true, flagStyle: .fillLeading),
+        CurrencyInfo(code: "KHR", isoCode: "kh", nameKR: "캄보디아 리엘", nameEN: "Cambodian Riel", flag: "🇰🇭", isZeroDecimal: true, flagStyle: .fillCenter),
+        CurrencyInfo(code: "NPR", isoCode: "np", nameKR: "네팔 루피", nameEN: "Nepalese Rupee", flag: "🇳🇵", isZeroDecimal: false, flagStyle: .fitOnColor(Color(white: 0.16))),
+        CurrencyInfo(code: "ILS", isoCode: "il", nameKR: "이스라엘 셰켈", nameEN: "Israeli Shekel", flag: "🇮🇱", isZeroDecimal: false, flagStyle: .fitOnColor(.white)),
+        CurrencyInfo(code: "MOP", isoCode: "mo", nameKR: "마카오 파타카", nameEN: "Macanese Pataca", flag: "🇲🇴", isZeroDecimal: false, flagStyle: .fitOnColor(Color(red: 0.0, green: 0.47, blue: 0.37))),
+        CurrencyInfo(code: "KWD", isoCode: "kw", nameKR: "쿠웨이트 디나르", nameEN: "Kuwaiti Dinar", flag: "🇰🇼", isZeroDecimal: false, flagStyle: .fillLeading),
+        CurrencyInfo(code: "BHD", isoCode: "bh", nameKR: "바레인 디나르", nameEN: "Bahraini Dinar", flag: "🇧🇭", isZeroDecimal: false, flagStyle: .fillCenter),
+        CurrencyInfo(code: "BND", isoCode: "bn", nameKR: "브루나이 달러", nameEN: "Brunei Dollar", flag: "🇧🇳", isZeroDecimal: false, flagStyle: .fillCenter)
     ]
 
     static func info(for code: String) -> CurrencyInfo {
         all.first { $0.code == code }
-            ?? CurrencyInfo(code: code, nameKR: code, nameEN: code, flag: "🏳️", isZeroDecimal: false)
+            ?? CurrencyInfo(code: code, isoCode: "", nameKR: code, nameEN: code, flag: "🏳️", isZeroDecimal: false, flagStyle: .fillCenter)
     }
 
     static let fallbackRatesUSD: [String: Double] = [
@@ -79,8 +102,90 @@ enum CurrencyCatalog {
         "INR": 84.0, "MXN": 19.5, "BRL": 5.6, "TRY": 34.0, "AED": 3.67,
         "SAR": 3.75, "SEK": 10.6, "NOK": 10.9, "DKK": 6.85, "PLN": 4.0,
         "CZK": 23.2, "HUF": 370.0, "ZAR": 18.0, "EGP": 48.5, "KZT": 485.0,
-        "MNT": 3400.0, "KHR": 4060.0, "NPR": 134.0, "ILS": 3.7, "MOP": 8.01
+        "MNT": 3400.0, "KHR": 4060.0, "NPR": 134.0, "ILS": 3.7, "MOP": 8.01,
+        "KWD": 0.31, "BHD": 0.376, "BND": 1.33
     ]
+}
+
+// MARK: - Flag Disk & Memory Image Cache
+@MainActor
+final class FlagImageCache {
+    static let shared = FlagImageCache()
+
+    private let memCache = NSCache<NSString, UIImage>()
+    private let cacheDir: URL
+
+    private init() {
+        let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!
+        self.cacheDir = base.appendingPathComponent("FlagPNGCache", isDirectory: true)
+        try? FileManager.default.createDirectory(at: cacheDir, withIntermediateDirectories: true)
+    }
+
+    func cachedImage(isoCode: String) -> UIImage? {
+        guard !isoCode.isEmpty else { return nil }
+        let key = isoCode as NSString
+        if let mem = memCache.object(forKey: key) {
+            return mem
+        }
+        let fileURL = cacheDir.appendingPathComponent("\(isoCode).png")
+        if let data = try? Data(contentsOf: fileURL), let img = UIImage(data: data) {
+            memCache.setObject(img, forKey: key)
+            return img
+        }
+        return nil
+    }
+
+    func loadImage(isoCode: String) async -> UIImage? {
+        guard !isoCode.isEmpty else { return nil }
+        if let cached = cachedImage(isoCode: isoCode) {
+            return cached
+        }
+        guard let url = URL(string: "https://flagcdn.com/w160/\(isoCode.lowercased()).png") else {
+            return nil
+        }
+        do {
+            let (data, response) = try await URLSession.shared.data(from: url)
+            guard (response as? HTTPURLResponse)?.statusCode == 200,
+                  let img = UIImage(data: data) else {
+                return nil
+            }
+            memCache.setObject(img, forKey: isoCode as NSString)
+            let fileURL = cacheDir.appendingPathComponent("\(isoCode).png")
+            try? data.write(to: fileURL, options: .atomic)
+            return img
+        } catch {
+            return nil
+        }
+    }
+}
+
+// MARK: - Rate Source & Cache Models
+enum RateSource: String, Codable {
+    case yahoo
+    case exim
+    case fallback
+
+    var shortLabel: String {
+        switch self {
+        case .yahoo: return "Yahoo"
+        case .exim: return "수출입은행"
+        case .fallback: return "기본값"
+        }
+    }
+}
+
+struct CachedPairRate: Codable {
+    let rate: Double
+    let updatedAt: Date
+    let source: RateSource
+    let eximDateLabel: String?
+}
+
+struct EximTableCache: Codable {
+    let krwPerUnit: [String: Double]
+    let searchDateYYYYMMDD: String
+    let displayDate: String
+    let fetchedAt: Date
 }
 
 // MARK: - Calculation History Model
@@ -127,13 +232,37 @@ enum DecimalMode: Int, CaseIterable, Identifiable {
 }
 
 // MARK: - API Response Decodables
-private struct OpenERResponse: Decodable {
-    let result: String?
-    let rates: [String: Double]
+private struct YahooChartResponse: Decodable {
+    let chart: YahooChartBody?
 }
 
-private struct FawazUSDResponse: Decodable {
-    let usd: [String: Double]
+private struct YahooChartBody: Decodable {
+    let result: [YahooChartResult]?
+}
+
+private struct YahooChartResult: Decodable {
+    let meta: YahooChartMeta?
+}
+
+private struct YahooChartMeta: Decodable {
+    let regularMarketPrice: Double?
+    let previousClose: Double?
+    let chartPreviousClose: Double?
+}
+
+private struct EximRateItem: Decodable {
+    let result: Int?
+    let cur_unit: String?
+    let deal_bas_r: String?
+    let cur_nm: String?
+}
+
+private enum EximFetchOutcome {
+    case success(EximTableCache)
+    case missingKey
+    case authError
+    case quotaExceeded
+    case failed
 }
 
 // MARK: - ViewModel
@@ -142,8 +271,9 @@ final class CurrencyViewModel: ObservableObject {
     private enum Keys {
         static let topCurrency = "cc_top_currency"
         static let bottomCurrency = "cc_bottom_currency"
-        static let cachedRates = "cc_cached_rates"
-        static let lastUpdated = "cc_last_updated"
+        static let pairCache = "cc_pair_cache_v2"
+        static let eximCache = "cc_exim_cache_v1"
+        static let eximAuthKey = "cc_exim_auth_key"
         static let customRates = "cc_custom_rates"
         static let decimalMode = "cc_decimal_mode"
         static let hapticEnabled = "cc_haptic_enabled"
@@ -152,6 +282,7 @@ final class CurrencyViewModel: ObservableObject {
 
     private let historyRetentionSeconds: TimeInterval = 60 * 60 * 24 // 24시간 유지
     private let maxHistoryCount = 30
+    private let weakCurrencies: Set<String> = ["KRW", "JPY", "VND", "IDR", "UZS", "KHR", "MNT", "HUF"]
 
     @Published var topCurrencyCode: String {
         didSet { UserDefaults.standard.set(topCurrencyCode, forKey: Keys.topCurrency) }
@@ -160,11 +291,15 @@ final class CurrencyViewModel: ObservableObject {
         didSet { UserDefaults.standard.set(bottomCurrencyCode, forKey: Keys.bottomCurrency) }
     }
 
-    @Published var tokens: [CalcToken] = [.number("1")]
+    @Published var tokens: [CalcToken] = [.number("0")]
     @Published var justEvaluated: Bool = false
 
-    @Published var ratesUSD: [String: Double] = CurrencyCatalog.fallbackRatesUSD
-    @Published var lastUpdated: Date?
+    @Published var pairCache: [String: CachedPairRate] = [:]
+    @Published var eximCache: EximTableCache?
+    @Published var eximAuthKey: String {
+        didSet { UserDefaults.standard.set(eximAuthKey, forKey: Keys.eximAuthKey) }
+    }
+
     @Published var isOffline: Bool = false
     @Published var isLoading: Bool = false
 
@@ -183,7 +318,7 @@ final class CurrencyViewModel: ObservableObject {
 
     @Published var toastMessage: String?
     private var toastTask: Task<Void, Never>?
-    private var lastFetchAttempt: Date?
+    private var fetchTask: Task<Void, Never>?
     private var hasUserEdited: Bool = false
 
     init() {
@@ -192,15 +327,16 @@ final class CurrencyViewModel: ObservableObject {
         self.bottomCurrencyCode = ud.string(forKey: Keys.bottomCurrency) ?? "KRW"
         self.decimalMode = DecimalMode(rawValue: ud.object(forKey: Keys.decimalMode) as? Int ?? -1) ?? .auto
         self.hapticEnabled = ud.object(forKey: Keys.hapticEnabled) as? Bool ?? true
+        self.eximAuthKey = ud.string(forKey: Keys.eximAuthKey) ?? defaultEximAuthKey
 
-        if let data = ud.data(forKey: Keys.cachedRates),
-           let decoded = try? JSONDecoder().decode([String: Double].self, from: data),
-           !decoded.isEmpty {
-            self.ratesUSD = decoded
+        if let data = ud.data(forKey: Keys.pairCache),
+           let decoded = try? JSONDecoder().decode([String: CachedPairRate].self, from: data) {
+            self.pairCache = decoded
         }
 
-        if let savedTime = ud.object(forKey: Keys.lastUpdated) as? Date {
-            self.lastUpdated = savedTime
+        if let eximData = ud.data(forKey: Keys.eximCache),
+           let decodedExim = try? JSONDecoder().decode(EximTableCache.self, from: eximData) {
+            self.eximCache = decodedExim
         }
 
         if let customData = ud.data(forKey: Keys.customRates),
@@ -219,27 +355,58 @@ final class CurrencyViewModel: ObservableObject {
     var topCurrency: CurrencyInfo { CurrencyCatalog.info(for: topCurrencyCode) }
     var bottomCurrency: CurrencyInfo { CurrencyCatalog.info(for: bottomCurrencyCode) }
 
-    var marketRate: Double {
-        if topCurrencyCode == bottomCurrencyCode { return 1.0 }
-        let topR = ratesUSD[topCurrencyCode] ?? 1.0
-        let bottomR = ratesUSD[bottomCurrencyCode] ?? 1.0
-        guard topR > 0 else { return 0 }
-        return bottomR / topR
+    var marketRateInfo: CachedPairRate {
+        if topCurrencyCode == bottomCurrencyCode {
+            return CachedPairRate(rate: 1.0, updatedAt: Date(), source: .yahoo, eximDateLabel: nil)
+        }
+        let directKey = "\(topCurrencyCode)_\(bottomCurrencyCode)"
+        if let cached = pairCache[directKey], cached.rate > 0 {
+            return cached
+        }
+        let inverseKey = "\(bottomCurrencyCode)_\(topCurrencyCode)"
+        if let inv = pairCache[inverseKey], inv.rate > 0 {
+            return CachedPairRate(
+                rate: 1.0 / inv.rate,
+                updatedAt: inv.updatedAt,
+                source: inv.source,
+                eximDateLabel: inv.eximDateLabel
+            )
+        }
+        if let exim = eximCache,
+           let topKRW = exim.krwPerUnit[topCurrencyCode],
+           let botKRW = exim.krwPerUnit[bottomCurrencyCode],
+           botKRW > 0 {
+            return CachedPairRate(
+                rate: topKRW / botKRW,
+                updatedAt: exim.fetchedAt,
+                source: .exim,
+                eximDateLabel: exim.displayDate
+            )
+        }
+        let topR = CurrencyCatalog.fallbackRatesUSD[topCurrencyCode] ?? 1.0
+        let botR = CurrencyCatalog.fallbackRatesUSD[bottomCurrencyCode] ?? 1.0
+        return CachedPairRate(
+            rate: topR > 0 ? botR / topR : 1.0,
+            updatedAt: Date.distantPast,
+            source: .fallback,
+            eximDateLabel: nil
+        )
     }
 
-    var activeRateInfo: (rate: Double, isCustom: Bool) {
+    var activeRateInfo: (rate: Double, isCustom: Bool, market: CachedPairRate) {
+        let market = marketRateInfo
         if topCurrencyCode == bottomCurrencyCode {
-            return (1.0, false)
+            return (1.0, false, market)
         }
         let directKey = "\(topCurrencyCode)_\(bottomCurrencyCode)"
         if let custom = customRates[directKey], custom > 0 {
-            return (custom, true)
+            return (custom, true, market)
         }
         let inverseKey = "\(bottomCurrencyCode)_\(topCurrencyCode)"
         if let inverse = customRates[inverseKey], inverse > 0 {
-            return (1.0 / inverse, true)
+            return (1.0 / inverse, true, market)
         }
-        return (marketRate, false)
+        return (market.rate, false, market)
     }
 
     var evaluatedTopValue: Double {
@@ -254,19 +421,14 @@ final class CurrencyViewModel: ObservableObject {
     var formattedTopDisplay: String {
         tokens.map { token in
             switch token {
-            case .op(let op):
-                return op.rawValue
-            case .number(let raw):
-                return formatRawNumberString(raw)
+            case .op(let op): return op.rawValue
+            case .number(let raw): return formatRawNumberString(raw)
             }
         }.joined()
     }
 
     var formattedBottomDisplay: String {
-        formatConvertedValue(convertedBottomValue, bottomCurrency: bottomCurrency)
-    }
-
-    private func formatConvertedValue(_ value: Double, bottomCurrency: CurrencyInfo) -> String {
+        let value = convertedBottomValue
         guard value.isFinite else { return "0" }
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
@@ -285,20 +447,15 @@ final class CurrencyViewModel: ObservableObject {
                 formatter.maximumFractionDigits = 2
                 formatter.minimumFractionDigits = 0
             }
-        case .zero:
-            formatter.maximumFractionDigits = 0
-        case .two:
-            formatter.maximumFractionDigits = 2
-        case .four:
-            formatter.maximumFractionDigits = 4
+        case .zero: formatter.maximumFractionDigits = 0
+        case .two:  formatter.maximumFractionDigits = 2
+        case .four: formatter.maximumFractionDigits = 4
         }
         return formatter.string(from: NSNumber(value: value)) ?? "0"
     }
 
     var formattedUnitRateLine: String {
-        let rate = activeRateInfo.rate
-        let formatted = formatRateValue(rate)
-        return "1 \(topCurrencyCode) = \(formatted) \(bottomCurrencyCode)"
+        "1 \(topCurrencyCode) = \(formatRateValue(activeRateInfo.rate)) \(bottomCurrencyCode)"
     }
 
     func formatRateValue(_ rate: Double) -> String {
@@ -319,15 +476,18 @@ final class CurrencyViewModel: ObservableObject {
 
     func relativeStatusText(now: Date) -> String {
         if isLoading {
-            return "환율 업데이트 중..."
+            return "환율 불러오는 중..."
         }
-        if activeRateInfo.isCustom {
+        let info = activeRateInfo
+        if info.isCustom {
             return "자체 환율 적용 중"
         }
-        guard let updated = lastUpdated else {
-            return isOffline ? "오프라인 (기본 환율)" : "업데이트 대기"
+        let market = info.market
+        if market.source == .fallback {
+            return isOffline ? "오프라인 · 기본 환율" : "업데이트 대기"
         }
-        let diff = max(0, Int(now.timeIntervalSince(updated)))
+
+        let diff = max(0, Int(now.timeIntervalSince(market.updatedAt)))
         let timeStr: String
         if diff < 60 {
             timeStr = "방금"
@@ -338,7 +498,378 @@ final class CurrencyViewModel: ObservableObject {
         } else {
             timeStr = "\(diff / 86400)일 전"
         }
-        return isOffline ? "\(timeStr) · 오프라인" : timeStr
+
+        let sourceTag: String
+        if market.source == .exim, let d = market.eximDateLabel {
+            sourceTag = "수출입은행(\(d))"
+        } else {
+            sourceTag = market.source.shortLabel
+        }
+
+        return isOffline ? "\(sourceTag) · \(timeStr) (오프라인)" : "\(sourceTag) · \(timeStr)"
+    }
+
+    // MARK: - On-Demand Fetching (Primary: Yahoo Finance Chart API, Fallback: Korea Eximbank)
+    func triggerFetchForCurrentPair(force: Bool = false) {
+        fetchTask?.cancel()
+        fetchTask = Task { [weak self] in
+            await self?.fetchCurrentPair(force: force)
+        }
+    }
+
+    private func fetchCurrentPair(force: Bool) async {
+        let top = topCurrencyCode
+        let bottom = bottomCurrencyCode
+
+        if top == bottom {
+            isLoading = false
+            isOffline = false
+            return
+        }
+
+        isLoading = true
+        defer { isLoading = false }
+
+        // 1차 (메인): Yahoo Finance 비공식 Chart API (선택된 통화쌍만 조회)
+        if let yahooRate = await fetchYahooRate(from: top, to: bottom) {
+            guard !Task.isCancelled else { return }
+            let entry = CachedPairRate(rate: yahooRate, updatedAt: Date(), source: .yahoo, eximDateLabel: nil)
+            savePairCache(key: "\(top)_\(bottom)", entry: entry)
+            isOffline = false
+            if force {
+                showToast("Yahoo 실시간 환율 업데이트 완료")
+            }
+            return
+        }
+
+        guard !Task.isCancelled else { return }
+
+        // 2차 (서브): 한국수출입은행 Open API
+        let eximOutcome = await fetchKoreaEximbankRates(forceNetwork: force)
+        guard !Task.isCancelled else { return }
+
+        switch eximOutcome {
+        case .success(let table):
+            eximCache = table
+            saveEximCache(table)
+            if let topKRW = table.krwPerUnit[top],
+               let botKRW = table.krwPerUnit[bottom],
+               botKRW > 0 {
+                let rate = topKRW / botKRW
+                let entry = CachedPairRate(
+                    rate: rate,
+                    updatedAt: Date(),
+                    source: .exim,
+                    eximDateLabel: table.displayDate
+                )
+                savePairCache(key: "\(top)_\(bottom)", entry: entry)
+                isOffline = false
+                if force {
+                    showToast("수출입은행(\(table.displayDate)) 환율 적용")
+                }
+                return
+            } else {
+                isOffline = true
+                if force {
+                    showToast("야후 연결 실패 · 수출입은행 미지원 통화(캐시 유지)")
+                }
+                return
+            }
+
+        case .missingKey:
+            isOffline = true
+            if force {
+                showToast("야후 연결 실패 · 최근 캐시 유지 (설정에서 수출입은행 키 등록 가능)")
+            }
+
+        case .authError:
+            isOffline = true
+            if force {
+                showToast("수출입은행 인증키 오류 · 설정을 확인하세요")
+            }
+
+        case .quotaExceeded:
+            isOffline = true
+            if force {
+                showToast("수출입은행 일일 호출 한도 초과 · 캐시 유지")
+            }
+
+        case .failed:
+            isOffline = true
+            if force {
+                showToast("인터넷 연결 없음 · 최근 환율 유지")
+            }
+        }
+    }
+
+    // 설정 화면에서 한국수출입은행 API 키 연결 테스트용
+    func testEximbankConnection() async -> String {
+        let outcome = await fetchKoreaEximbankRates(forceNetwork: true)
+        switch outcome {
+        case .success(let table):
+            eximCache = table
+            saveEximCache(table)
+            let usd = table.krwPerUnit["USD"].map { formatRateValue($0) } ?? "-"
+            return "연결 성공! (\(table.displayDate) 고시 · 1 USD = \(usd) KRW)"
+        case .missingKey:
+            return "API 키가 비어 있습니다."
+        case .authError:
+            return "인증키 오류입니다. (result: 3)"
+        case .quotaExceeded:
+            return "일일 호출 제한(1,000회) 초과입니다. (result: 4)"
+        case .failed:
+            return "수출입은행 서버 연결에 실패했습니다."
+        }
+    }
+
+    // MARK: - Yahoo Finance Chart API Helpers
+    private func fetchYahooRate(from top: String, to bottom: String) async -> Double? {
+        // 약세 통화 -> 강세 통화(예: KRW -> USD)는 역방향(USDKRW=X)의 역수로 구해야 소수점 정밀도 손실 없음
+        if weakCurrencies.contains(top) && !weakCurrencies.contains(bottom) {
+            if let inv = await fetchYahooChartPrice(symbol: "\(bottom)\(top)=X"), inv > 0 {
+                return 1.0 / inv
+            }
+            if bottom == "USD", let invShort = await fetchYahooChartPrice(symbol: "\(top)=X"), invShort > 0 {
+                return 1.0 / invShort
+            }
+            if let direct = await fetchYahooChartPrice(symbol: "\(top)\(bottom)=X"), direct > 0 {
+                return direct
+            }
+        } else {
+            if let direct = await fetchYahooChartPrice(symbol: "\(top)\(bottom)=X"), direct > 0 {
+                return direct
+            }
+            if top == "USD", let short = await fetchYahooChartPrice(symbol: "\(bottom)=X"), short > 0 {
+                return short
+            }
+            if let inv = await fetchYahooChartPrice(symbol: "\(bottom)\(top)=X"), inv > 0 {
+                return 1.0 / inv
+            }
+        }
+
+        // 직통 페어가 없는 희귀 통화쌍은 USD 경유 교차 환산
+        if top != "USD" && bottom != "USD" {
+            async let usdToTop = fetchYahooUSDTo(top)
+            async let usdToBottom = fetchYahooUSDTo(bottom)
+            if let rTop = await usdToTop, let rBottom = await usdToBottom, rTop > 0 {
+                return rBottom / rTop
+            }
+        }
+        return nil
+    }
+
+    private func fetchYahooUSDTo(_ currency: String) async -> Double? {
+        if let p = await fetchYahooChartPrice(symbol: "USD\(currency)=X"), p > 0 {
+            return p
+        }
+        if let p = await fetchYahooChartPrice(symbol: "\(currency)=X"), p > 0 {
+            return p
+        }
+        if let inv = await fetchYahooChartPrice(symbol: "\(currency)USD=X"), inv > 0 {
+            return 1.0 / inv
+        }
+        return nil
+    }
+
+    private func fetchYahooChartPrice(symbol: String) async -> Double? {
+        let hosts = ["query1.finance.yahoo.com", "query2.finance.yahoo.com"]
+        let encoded = symbol.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? symbol
+
+        for host in hosts {
+            guard !Task.isCancelled else { return nil }
+            guard let url = URL(string: "https://\(host)/v8/finance/chart/\(encoded)?range=1d&interval=1d") else {
+                continue
+            }
+            var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 6)
+            req.httpMethod = "GET"
+            req.setValue(
+                "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+                forHTTPHeaderField: "User-Agent"
+            )
+            req.setValue("application/json", forHTTPHeaderField: "Accept")
+
+            do {
+                let (data, response) = try await URLSession.shared.data(for: req)
+                guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
+                    continue
+                }
+                let decoded = try JSONDecoder().decode(YahooChartResponse.self, from: data)
+                if let meta = decoded.chart?.result?.first?.meta {
+                    if let live = meta.regularMarketPrice, live > 0 { return live }
+                    if let prev = meta.previousClose, prev > 0 { return prev }
+                    if let chartPrev = meta.chartPreviousClose, chartPrev > 0 { return chartPrev }
+                }
+            } catch {
+                continue
+            }
+        }
+        return nil
+    }
+
+    // MARK: - Korea Eximbank Open API Helpers
+    private func fetchKoreaEximbankRates(forceNetwork: Bool) async -> EximFetchOutcome {
+        let key = eximAuthKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !key.isEmpty else { return .missingKey }
+
+        var kstCalendar = Calendar(identifier: .gregorian)
+        kstCalendar.timeZone = TimeZone(identifier: "Asia/Seoul")!
+
+        let ymdFormatter = DateFormatter()
+        ymdFormatter.calendar = kstCalendar
+        ymdFormatter.timeZone = kstCalendar.timeZone
+        ymdFormatter.dateFormat = "yyyyMMdd"
+
+        let displayFormatter = DateFormatter()
+        displayFormatter.calendar = kstCalendar
+        displayFormatter.timeZone = kstCalendar.timeZone
+        displayFormatter.dateFormat = "M/d"
+
+        let now = Date()
+        let todayYMD = ymdFormatter.string(from: now)
+
+        // 오늘 이미 성공적으로 불러온 수출입은행 데이터가 있다면 일일 호출량 절약을 위해 재사용
+        if !forceNetwork, let cached = eximCache, cached.searchDateYYYYMMDD == todayYMD {
+            return .success(cached)
+        }
+
+        // 영업일 기준 최대 10영업일(달력 기준 최대 16일) 거슬러 올라가며 조회 (주말/공휴일/오전 11시 이전 빈 배열 대응)
+        var attempts = 0
+        for dayOffset in 0..<16 {
+            guard !Task.isCancelled else { return .failed }
+            guard let targetDate = kstCalendar.date(byAdding: .day, value: -dayOffset, to: now) else {
+                continue
+            }
+            let weekday = kstCalendar.component(.weekday, from: targetDate)
+            // 토요일(7), 일요일(1)은 고시 데이터가 없으므로 바로 건너뜀
+            if weekday == 1 || weekday == 7 {
+                continue
+            }
+
+            // 평일 오전 10시 50분 이전이면 당일 조회 생략 후 직전 영업일부터 조회 (불필요한 호출 절약)
+            if dayOffset == 0 {
+                let hour = kstCalendar.component(.hour, from: now)
+                let minute = kstCalendar.component(.minute, from: now)
+                if hour < 10 || (hour == 10 && minute < 50) {
+                    continue
+                }
+            }
+
+            attempts += 1
+            if attempts > 10 { break }
+
+            let searchDate = ymdFormatter.string(from: targetDate)
+            var components = URLComponents(string: "https://oapi.koreaexim.go.kr/site/program/financial/exchangeJSON")
+            components?.queryItems = [
+                URLQueryItem(name: "authkey", value: key),
+                URLQueryItem(name: "searchdate", value: searchDate),
+                URLQueryItem(name: "data", value: "AP01")
+            ]
+            guard let url = components?.url else { continue }
+
+            var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 8)
+            req.httpMethod = "GET"
+
+            do {
+                let (data, response) = try await URLSession.shared.data(for: req)
+                guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
+                    continue
+                }
+
+                // 빈 응답 또는 "null" 처리
+                let trimmedBody = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                if trimmedBody.isEmpty || trimmedBody == "null" || trimmedBody == "[]" {
+                    continue
+                }
+
+                // 배열 디코딩 시도 (단일 에러 객체 대응 포함)
+                var items: [EximRateItem] = []
+                if let decodedArray = try? JSONDecoder().decode([EximRateItem].self, from: data) {
+                    items = decodedArray
+                } else if let singleErr = try? JSONDecoder().decode(EximRateItem.self, from: data) {
+                    items = [singleErr]
+                }
+
+                guard let first = items.first else { continue }
+                if let resultCode = first.result, resultCode != 1 {
+                    if resultCode == 3 { return .authError }
+                    if resultCode == 4 { return .quotaExceeded }
+                    return .failed
+                }
+
+                let parsedTable = parseEximItems(items)
+                if !parsedTable.isEmpty {
+                    let cache = EximTableCache(
+                        krwPerUnit: parsedTable,
+                        searchDateYYYYMMDD: searchDate,
+                        displayDate: displayFormatter.string(from: targetDate),
+                        fetchedAt: Date()
+                    )
+                    return .success(cache)
+                }
+            } catch {
+                // 네트워크 자체가 끊긴 경우 루프 중단
+                return .failed
+            }
+        }
+
+        return .failed
+    }
+
+    private func parseEximItems(_ items: [EximRateItem]) -> [String: Double] {
+        var krwTable: [String: Double] = ["KRW": 1.0]
+
+        for item in items {
+            guard let rawUnit = item.cur_unit?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  let rawRate = item.deal_bas_r?.replacingOccurrences(of: ",", with: "").trimmingCharacters(in: .whitespacesAndNewlines),
+                  let rateValue = Double(rawRate),
+                  rateValue > 0 else {
+                continue
+            }
+
+            // 예: "JPY(100)" -> code = "JPY", divisor = 100.0
+            // 예: "IDR(100)" -> code = "IDR", divisor = 100.0
+            let code: String
+            let divisor: Double
+            if let openParen = rawUnit.firstIndex(of: "("),
+               let closeParen = rawUnit.firstIndex(of: ")"),
+               openParen < closeParen {
+                code = String(rawUnit[..<openParen]).uppercased()
+                let numStr = String(rawUnit[rawUnit.index(after: openParen)..<closeParen])
+                divisor = Double(numStr) ?? 1.0
+            } else {
+                code = rawUnit.uppercased()
+                divisor = 1.0
+            }
+
+            let perSingleUnit = divisor > 0 ? (rateValue / divisor) : rateValue
+            krwTable[code] = perSingleUnit
+
+            // 한국수출입은행은 위안화를 "CNH"로 내려주므로 "CNY"에도 동일 매핑
+            if code == "CNH" {
+                krwTable["CNY"] = perSingleUnit
+            }
+        }
+
+        return krwTable
+    }
+
+    private func savePairCache(key: String, entry: CachedPairRate) {
+        pairCache[key] = entry
+        if let encoded = try? JSONEncoder().encode(pairCache) {
+            UserDefaults.standard.set(encoded, forKey: Keys.pairCache)
+        }
+    }
+
+    private func saveEximCache(_ cache: EximTableCache) {
+        if let encoded = try? JSONEncoder().encode(cache) {
+            UserDefaults.standard.set(encoded, forKey: Keys.eximCache)
+        }
+    }
+
+    private func saveCustomRates() {
+        if let data = try? JSONEncoder().encode(customRates) {
+            UserDefaults.standard.set(data, forKey: Keys.customRates)
+        }
     }
 
     // MARK: - History Management
@@ -352,7 +883,6 @@ final class CurrencyViewModel: ObservableObject {
         let topFormatted = formatRawNumberString(rawStr)
         let bottomFormatted = formattedBottomDisplay
 
-        // 바로 직전 내역과 완전히 동일하면 중복 저장 생략
         if let latest = history.first,
            latest.topCurrencyCode == topCurrencyCode,
            latest.bottomCurrencyCode == bottomCurrencyCode,
@@ -380,12 +910,16 @@ final class CurrencyViewModel: ObservableObject {
 
     func restoreHistory(_ item: CalcHistoryItem) {
         triggerHaptic(.light)
+        let pairChanged = (topCurrencyCode != item.topCurrencyCode || bottomCurrencyCode != item.bottomCurrencyCode)
         topCurrencyCode = item.topCurrencyCode
         bottomCurrencyCode = item.bottomCurrencyCode
         tokens = [.number(item.rawResultValue)]
         justEvaluated = false
         hasUserEdited = false
         showToast("계산 내역을 불러왔습니다")
+        if pairChanged {
+            triggerFetchForCurrentPair()
+        }
     }
 
     func deleteHistory(id: UUID) {
@@ -554,14 +1088,20 @@ final class CurrencyViewModel: ObservableObject {
         let oldTop = topCurrencyCode
         topCurrencyCode = bottomCurrencyCode
         bottomCurrencyCode = oldTop
+        // 역방향 환율은 캐시에서 즉시 계산되며, 백그라운드로 최신 환율도 재확인
+        triggerFetchForCurrentPair()
     }
 
     func selectCurrency(isTop: Bool, code: String) {
+        let changed = isTop ? (topCurrencyCode != code) : (bottomCurrencyCode != code)
         recordCurrentToHistory()
         if isTop {
             topCurrencyCode = code
         } else {
             bottomCurrencyCode = code
+        }
+        if changed {
+            triggerFetchForCurrentPair()
         }
     }
 
@@ -609,92 +1149,13 @@ final class CurrencyViewModel: ObservableObject {
         customRates.removeValue(forKey: key)
     }
 
-    // MARK: - Networking & Offline Cache
-    func fetchRates(force: Bool = false) async {
-        if isLoading { return }
-        if !force, let last = lastFetchAttempt, Date().timeIntervalSince(last) < 5 {
-            return
-        }
-        lastFetchAttempt = Date()
-        isLoading = true
-        defer { isLoading = false }
-
-        if let fetched = await fetchFromOpenER() {
-            applyFetchedRates(fetched, showFeedback: force)
-            return
-        }
-        if let fetched = await fetchFromFawazCDN() {
-            applyFetchedRates(fetched, showFeedback: force)
-            return
-        }
-
-        isOffline = true
-        if force {
-            showToast("인터넷 연결 없음 · 최근 환율 유지")
-        }
-    }
-
-    private func fetchFromOpenER() async -> [String: Double]? {
-        guard let url = URL(string: "https://open.er-api.com/v6/latest/USD") else { return nil }
-        var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 8)
-        req.httpMethod = "GET"
-        do {
-            let (data, response) = try await URLSession.shared.data(for: req)
-            guard (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
-            let decoded = try JSONDecoder().decode(OpenERResponse.self, from: data)
-            return decoded.rates.isEmpty ? nil : decoded.rates
-        } catch {
-            return nil
-        }
-    }
-
-    private func fetchFromFawazCDN() async -> [String: Double]? {
-        guard let url = URL(string: "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json") else { return nil }
-        var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 8)
-        req.httpMethod = "GET"
-        do {
-            let (data, response) = try await URLSession.shared.data(for: req)
-            guard (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
-            let decoded = try JSONDecoder().decode(FawazUSDResponse.self, from: data)
-            var upper: [String: Double] = [:]
-            for (k, v) in decoded.usd {
-                upper[k.uppercased()] = v
-            }
-            return upper.isEmpty ? nil : upper
-        } catch {
-            return nil
-        }
-    }
-
-    private func applyFetchedRates(_ newRates: [String: Double], showFeedback: Bool) {
-        self.ratesUSD = newRates
-        self.lastUpdated = Date()
-        self.isOffline = false
-
-        let ud = UserDefaults.standard
-        if let encoded = try? JSONEncoder().encode(newRates) {
-            ud.set(encoded, forKey: Keys.cachedRates)
-        }
-        ud.set(self.lastUpdated, forKey: Keys.lastUpdated)
-
-        if showFeedback {
-            showToast("최신 환율 업데이트 완료")
-        }
-    }
-
-    private func saveCustomRates() {
-        if let data = try? JSONEncoder().encode(customRates) {
-            UserDefaults.standard.set(data, forKey: Keys.customRates)
-        }
-    }
-
     func showToast(_ message: String) {
         toastTask?.cancel()
         withAnimation(.spring(duration: 0.25)) {
             toastMessage = message
         }
         toastTask = Task {
-            try? await Task.sleep(for: .seconds(1.8))
+            try? await Task.sleep(for: .seconds(2.0))
             if !Task.isCancelled {
                 withAnimation(.easeOut(duration: 0.25)) {
                     toastMessage = nil
@@ -710,10 +1171,8 @@ final class CurrencyViewModel: ObservableObject {
 
         for token in tokens {
             switch token {
-            case .number(let str):
-                values.append(Double(str) ?? 0)
-            case .op(let op):
-                ops.append(op)
+            case .number(let str): values.append(Double(str) ?? 0)
+            case .op(let op):      ops.append(op)
             }
         }
 
@@ -732,11 +1191,7 @@ final class CurrencyViewModel: ObservableObject {
             case .multiply:
                 reducedValues[reducedValues.count - 1] *= nextVal
             case .divide:
-                if nextVal == 0 {
-                    reducedValues[reducedValues.count - 1] = 0
-                } else {
-                    reducedValues[reducedValues.count - 1] /= nextVal
-                }
+                reducedValues[reducedValues.count - 1] = nextVal == 0 ? 0 : (reducedValues[reducedValues.count - 1] / nextVal)
             case .add, .subtract:
                 reducedOps.append(op)
                 reducedValues.append(nextVal)
@@ -746,7 +1201,7 @@ final class CurrencyViewModel: ObservableObject {
         var result = reducedValues[0]
         for i in 0..<reducedOps.count {
             switch reducedOps[i] {
-            case .add: result += reducedValues[i + 1]
+            case .add:      result += reducedValues[i + 1]
             case .subtract: result -= reducedValues[i + 1]
             default: break
             }
@@ -825,19 +1280,25 @@ struct ContentView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let horizontalPadding: CGFloat = 16
-            let spacing: CGFloat = 12
+            // 아이폰 기본 계산기와 동일한 여백·간격으로 버튼 크기 확대
+            let horizontalPadding: CGFloat = 12
+            let spacing: CGFloat = 10
             let maxWidthButton = (geo.size.width - horizontalPadding * 2 - spacing * 3) / 4
-            let maxHeightButton = (geo.size.height * 0.56 - spacing * 4) / 5
-            let buttonSize = max(56, min(maxWidthButton, maxHeightButton))
+            let maxHeightButton = (geo.size.height * 0.64 - spacing * 4) / 5
+            let buttonSize = max(58, min(maxWidthButton, maxHeightButton))
 
             ZStack(alignment: .top) {
                 Color.black.ignoresSafeArea()
 
                 VStack(spacing: 0) {
+                    // 최상단 바: 새로고침 / 환율 상태 / 간단 설정창 메뉴
+                    topStatusBar
+                        .padding(.horizontal, 16)
+                        .padding(.top, 4)
+
                     Spacer(minLength: 8)
 
-                    // 상단 통화 변환 영역
+                    // 통화 변환 표시 영역
                     VStack(spacing: 0) {
                         CurrencyRowView(
                             currency: vm.topCurrency,
@@ -850,7 +1311,7 @@ struct ContentView: View {
 
                         Divider()
                             .overlay(Color.white.opacity(0.14))
-                            .padding(.horizontal, 20)
+                            .padding(.horizontal, 18)
 
                         CurrencyRowView(
                             currency: vm.bottomCurrency,
@@ -861,28 +1322,29 @@ struct ContentView: View {
                             pickerTarget = .bottom
                         }
                     }
-                    .padding(.bottom, 16)
 
-                    // 아이폰 기본 계산기 스타일 원형 키패드
+                    Spacer(minLength: 10)
+
+                    // 하단 원형 키패드 (아이폰 기본 계산기 크기·비율)
                     VStack(spacing: spacing) {
                         HStack(spacing: spacing) {
                             CalcButton(size: buttonSize, style: .utility, action: vm.backspace) {
                                 Image(systemName: "delete.left")
-                                    .font(.system(size: buttonSize * 0.34, weight: .regular))
+                                    .font(.system(size: buttonSize * 0.35, weight: .regular))
                             }
                             CalcButton(size: buttonSize, style: .utility, action: vm.clearAll) {
                                 Text("C")
-                                    .font(.system(size: buttonSize * 0.40, weight: .regular))
+                                    .font(.system(size: buttonSize * 0.41, weight: .regular))
                             }
                             CalcButton(size: buttonSize, style: .utility, action: vm.swapCurrencies) {
                                 Image(systemName: "arrow.up.arrow.down")
-                                    .font(.system(size: buttonSize * 0.34, weight: .medium))
+                                    .font(.system(size: buttonSize * 0.35, weight: .medium))
                             }
                             CalcButton(size: buttonSize, style: .operation) {
                                 vm.inputOperator(.divide)
                             } label: {
                                 Image(systemName: "divide")
-                                    .font(.system(size: buttonSize * 0.38, weight: .medium))
+                                    .font(.system(size: buttonSize * 0.39, weight: .medium))
                             }
                         }
 
@@ -894,7 +1356,7 @@ struct ContentView: View {
                                 vm.inputOperator(.multiply)
                             } label: {
                                 Image(systemName: "multiply")
-                                    .font(.system(size: buttonSize * 0.38, weight: .medium))
+                                    .font(.system(size: buttonSize * 0.39, weight: .medium))
                             }
                         }
 
@@ -906,7 +1368,7 @@ struct ContentView: View {
                                 vm.inputOperator(.subtract)
                             } label: {
                                 Image(systemName: "minus")
-                                    .font(.system(size: buttonSize * 0.38, weight: .medium))
+                                    .font(.system(size: buttonSize * 0.39, weight: .medium))
                             }
                         }
 
@@ -918,55 +1380,54 @@ struct ContentView: View {
                                 vm.inputOperator(.add)
                             } label: {
                                 Image(systemName: "plus")
-                                    .font(.system(size: buttonSize * 0.38, weight: .medium))
+                                    .font(.system(size: buttonSize * 0.39, weight: .medium))
                             }
                         }
 
                         HStack(spacing: spacing) {
                             CalcButton(size: buttonSize, style: .digit, action: vm.toggleSign) {
                                 Image(systemName: "plus.forwardslash.minus")
-                                    .font(.system(size: buttonSize * 0.34, weight: .regular))
+                                    .font(.system(size: buttonSize * 0.35, weight: .regular))
                             }
                             digitButton("0", size: buttonSize)
                             CalcButton(size: buttonSize, style: .digit, action: vm.inputDecimal) {
                                 Text(".")
-                                    .font(.system(size: buttonSize * 0.44, weight: .regular))
+                                    .font(.system(size: buttonSize * 0.45, weight: .regular))
                                     .offset(y: -buttonSize * 0.04)
                             }
                             CalcButton(size: buttonSize, style: .operation, action: vm.evaluateEquals) {
                                 Image(systemName: "equal")
-                                    .font(.system(size: buttonSize * 0.38, weight: .medium))
+                                    .font(.system(size: buttonSize * 0.39, weight: .medium))
                             }
                         }
                     }
                     .padding(.horizontal, horizontalPadding)
-
-                    bottomStatusBar
-                        .padding(.top, 14)
-                        .padding(.bottom, 6)
-                        .padding(.horizontal, 20)
+                    .padding(.bottom, 6)
                 }
 
+                // 상단 토스트 알림
                 if let toast = vm.toastMessage {
                     Text(toast)
-                        .font(.system(size: 14, weight: .medium))
+                        .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(.white)
+                        .multilineTextAlignment(.center)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
                         .background(.ultraThinMaterial, in: Capsule())
-                        .overlay(Capsule().stroke(Color.white.opacity(0.2), lineWidth: 0.8))
-                        .padding(.top, 12)
+                        .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.8))
+                        .padding(.horizontal, 24)
+                        .padding(.top, 56)
                         .transition(.move(edge: .top).combined(with: .opacity))
                 }
             }
         }
         .task {
-            await vm.fetchRates()
+            vm.triggerFetchForCurrentPair()
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
                 vm.pruneExpiredHistory()
-                Task { await vm.fetchRates() }
+                vm.triggerFetchForCurrentPair()
             } else if newPhase == .background {
                 vm.recordCurrentToHistory()
             }
@@ -994,16 +1455,16 @@ struct ContentView: View {
             vm.inputDigit(title)
         } label: {
             Text(title)
-                .font(.system(size: size * 0.43, weight: .regular))
+                .font(.system(size: size * 0.44, weight: .regular))
         }
     }
 
-    private var bottomStatusBar: some View {
+    private var topStatusBar: some View {
         HStack {
-            // 좌측 하단: 환율 새로고침 버튼
+            // 좌측 상단: 환율 새로고침 버튼
             Button {
                 vm.triggerHaptic()
-                Task { await vm.fetchRates(force: true) }
+                vm.triggerFetchForCurrentPair(force: true)
             } label: {
                 Image(systemName: "arrow.clockwise")
                     .font(.system(size: 18, weight: .medium))
@@ -1020,9 +1481,9 @@ struct ContentView: View {
                     .overlay(Circle().stroke(Color.white.opacity(0.18), lineWidth: 0.8))
             }
 
-            Spacer()
+            Spacer(minLength: 8)
 
-            // 중앙: 기준 환율 및 업데이트 시간
+            // 중앙: 기준 환율 및 API 출처 / 업데이트 시간
             TimelineView(.periodic(from: .now, by: 30)) { context in
                 VStack(spacing: 3) {
                     Text(vm.formattedUnitRateLine)
@@ -1038,12 +1499,14 @@ struct ContentView: View {
                             ? Color.orange
                             : (vm.isOffline ? Color.gray : Color(red: 0.22, green: 0.82, blue: 0.72))
                         )
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
             }
 
-            Spacer()
+            Spacer(minLength: 8)
 
-            // 우측 하단: 간단 설정창 메뉴 (계산 내역 포함)
+            // 우측 상단: 간단 설정창 메뉴 (계산 내역 포함)
             Menu {
                 Button {
                     vm.recordCurrentToHistory()
@@ -1097,6 +1560,161 @@ struct ContentView: View {
                     .overlay(Circle().stroke(Color.white.opacity(0.18), lineWidth: 0.8))
             }
         }
+    }
+}
+
+// MARK: - Circular Flat Flag Badge (Zero Clipping)
+struct CircularFlagView: View {
+    let currency: CurrencyInfo
+    var size: CGFloat = 46
+
+    @State private var loadedImage: UIImage?
+
+    var body: some View {
+        ZStack {
+            if let img = loadedImage {
+                switch currency.flagStyle {
+                case .fillCenter:
+                    Image(uiImage: img)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: size, height: size, alignment: .center)
+
+                case .fillLeading:
+                    Image(uiImage: img)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: size, height: size, alignment: .leading)
+
+                case .fitOnColor(let bgColor):
+                    bgColor
+                    Image(uiImage: img)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: size * 0.90, height: size * 0.90)
+                }
+            } else {
+                // PNG 최초 다운로드 전 또는 완전 오프라인 초기 상태용 깔끔한 폴백
+                Color.white.opacity(0.10)
+                Text(currency.flag)
+                    .font(.system(size: size * 0.56))
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(Circle())
+        .overlay(
+            Circle()
+                .stroke(Color.white.opacity(0.22), lineWidth: 0.8)
+        )
+        .task(id: currency.isoCode) {
+            if let cached = FlagImageCache.shared.cachedImage(isoCode: currency.isoCode) {
+                loadedImage = cached
+            } else {
+                loadedImage = nil
+                loadedImage = await FlagImageCache.shared.loadImage(isoCode: currency.isoCode)
+            }
+        }
+    }
+}
+
+// MARK: - Currency Row View
+struct CurrencyRowView: View {
+    let currency: CurrencyInfo
+    let amountText: String
+    let isPrimaryInput: Bool
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(spacing: 14) {
+                VStack(spacing: 5) {
+                    CircularFlagView(currency: currency, size: 46)
+                    Text(currency.code)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.92))
+                }
+                .frame(width: 56)
+
+                Spacer(minLength: 8)
+
+                Text(amountText)
+                    .font(.system(size: 50, weight: .light))
+                    .foregroundStyle(isPrimaryInput ? .white : .white.opacity(0.92))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.30)
+                    .multilineTextAlignment(.trailing)
+                    .monospacedDigit()
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+// MARK: - iOS Calculator Style Circle Button
+enum CalcButtonVisualStyle {
+    case digit, utility, operation
+
+    var baseColor: Color {
+        switch self {
+        case .digit:     return Color(red: 0.20, green: 0.20, blue: 0.21)
+        case .utility:   return Color(red: 0.36, green: 0.36, blue: 0.38)
+        case .operation: return Color(red: 1.00, green: 0.62, blue: 0.04)
+        }
+    }
+
+    var pressedColor: Color {
+        switch self {
+        case .digit:     return Color(red: 0.35, green: 0.35, blue: 0.37)
+        case .utility:   return Color(red: 0.52, green: 0.52, blue: 0.54)
+        case .operation: return Color(red: 1.00, green: 0.77, blue: 0.35)
+        }
+    }
+}
+
+struct CalcCircleButtonStyle: ButtonStyle {
+    let style: CalcButtonVisualStyle
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(
+                Circle()
+                    .fill(configuration.isPressed ? style.pressedColor : style.baseColor)
+            )
+            .overlay(
+                Circle()
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [
+                                Color.white.opacity(configuration.isPressed ? 0.35 : 0.22),
+                                Color.white.opacity(0.03)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 0.9
+                    )
+            )
+            .scaleEffect(configuration.isPressed ? 0.94 : 1.0)
+            .animation(.easeOut(duration: 0.11), value: configuration.isPressed)
+    }
+}
+
+struct CalcButton<Label: View>: View {
+    let size: CGFloat
+    let style: CalcButtonVisualStyle
+    let action: () -> Void
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        Button(action: action) {
+            label()
+                .foregroundStyle(.white)
+                .frame(width: size, height: size)
+        }
+        .buttonStyle(CalcCircleButtonStyle(style: style))
     }
 }
 
@@ -1177,10 +1795,18 @@ struct HistorySheet: View {
 
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
-                HStack(spacing: 5) {
-                    Text("\(topInfo.flag) \(item.topCurrencyCode) → \(bottomInfo.flag) \(item.bottomCurrencyCode)")
+                HStack(spacing: 6) {
+                    CircularFlagView(currency: topInfo, size: 18)
+                    Text(item.topCurrencyCode)
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.75))
+                        .foregroundStyle(.white.opacity(0.8))
+                    Text("→")
+                        .font(.caption)
+                        .foregroundStyle(.gray)
+                    CircularFlagView(currency: bottomInfo, size: 18)
+                    Text(item.bottomCurrencyCode)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.8))
 
                     if item.usedCustomRate {
                         Text("자체 환율")
@@ -1251,125 +1877,6 @@ struct HistorySheet: View {
             relative = "\(diff / 3600)시간 전"
         }
         return "\(exact) · \(relative)"
-    }
-}
-
-// MARK: - Currency Row View
-struct CurrencyRowView: View {
-    let currency: CurrencyInfo
-    let amountText: String
-    let isPrimaryInput: Bool
-    let onTap: () -> Void
-
-    var body: some View {
-        Button(action: onTap) {
-            HStack(spacing: 14) {
-                VStack(spacing: 5) {
-                    CircularFlagView(flag: currency.flag, size: 44)
-                    Text(currency.code)
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.9))
-                }
-                .frame(width: 56)
-
-                Spacer(minLength: 8)
-
-                Text(amountText)
-                    .font(.system(size: 46, weight: .light))
-                    .foregroundStyle(isPrimaryInput ? .white : .white.opacity(0.92))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.32)
-                    .multilineTextAlignment(.trailing)
-                    .monospacedDigit()
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 14)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-// MARK: - Circular Flag Badge
-struct CircularFlagView: View {
-    let flag: String
-    var size: CGFloat = 44
-
-    var body: some View {
-        Text(flag)
-            .font(.system(size: size * 1.32))
-            .frame(width: size, height: size)
-            .background(Color.white.opacity(0.08))
-            .clipShape(Circle())
-            .overlay(
-                Circle()
-                    .stroke(Color.white.opacity(0.18), lineWidth: 0.8)
-            )
-    }
-}
-
-// MARK: - iOS Calculator Style Circle Button
-enum CalcButtonVisualStyle {
-    case digit, utility, operation
-
-    var baseColor: Color {
-        switch self {
-        case .digit:     return Color(red: 0.20, green: 0.20, blue: 0.21)
-        case .utility:   return Color(red: 0.36, green: 0.36, blue: 0.38)
-        case .operation: return Color(red: 1.00, green: 0.62, blue: 0.04)
-        }
-    }
-
-    var pressedColor: Color {
-        switch self {
-        case .digit:     return Color(red: 0.35, green: 0.35, blue: 0.37)
-        case .utility:   return Color(red: 0.52, green: 0.52, blue: 0.54)
-        case .operation: return Color(red: 1.00, green: 0.77, blue: 0.35)
-        }
-    }
-}
-
-struct CalcCircleButtonStyle: ButtonStyle {
-    let style: CalcButtonVisualStyle
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .background(
-                Circle()
-                    .fill(configuration.isPressed ? style.pressedColor : style.baseColor)
-            )
-            .overlay(
-                Circle()
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [
-                                Color.white.opacity(configuration.isPressed ? 0.35 : 0.22),
-                                Color.white.opacity(0.03)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 0.9
-                    )
-            )
-            .scaleEffect(configuration.isPressed ? 0.94 : 1.0)
-            .animation(.easeOut(duration: 0.11), value: configuration.isPressed)
-    }
-}
-
-struct CalcButton<Label: View>: View {
-    let size: CGFloat
-    let style: CalcButtonVisualStyle
-    let action: () -> Void
-    @ViewBuilder let label: () -> Label
-
-    var body: some View {
-        Button(action: action) {
-            label()
-                .foregroundStyle(.white)
-                .frame(width: size, height: size)
-        }
-        .buttonStyle(CalcCircleButtonStyle(style: style))
     }
 }
 
@@ -1447,7 +1954,7 @@ struct CurrencyPickerSheet: View {
                                 dismiss()
                             } label: {
                                 HStack(spacing: 14) {
-                                    CircularFlagView(flag: item.flag, size: 38)
+                                    CircularFlagView(currency: item, size: 38)
 
                                     Text(item.nameKR)
                                         .font(.system(size: 17, weight: .regular))
@@ -1501,10 +2008,10 @@ struct CustomRateSheet: View {
 
                 VStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("현재 시장 환율")
+                        Text("현재 시장 환율 (\(vm.marketRateInfo.source.shortLabel))")
                             .font(.subheadline)
                             .foregroundStyle(.gray)
-                        Text("1 \(vm.topCurrencyCode) = \(vm.formatRateValue(vm.marketRate)) \(vm.bottomCurrencyCode)")
+                        Text("1 \(vm.topCurrencyCode) = \(vm.formatRateValue(vm.marketRateInfo.rate)) \(vm.bottomCurrencyCode)")
                             .font(.headline)
                             .foregroundStyle(.white)
                     }
@@ -1579,8 +2086,7 @@ struct CustomRateSheet: View {
                 }
             }
             .onAppear {
-                let current = vm.activeRateInfo.rate
-                inputRateText = String(format: "%g", current)
+                inputRateText = String(format: "%g", vm.activeRateInfo.rate)
                 isFocused = true
             }
         }
@@ -1594,6 +2100,10 @@ struct SettingsSheet: View {
     @ObservedObject var vm: CurrencyViewModel
     @Environment(\.dismiss) private var dismiss
 
+    @State private var showAPIKey = false
+    @State private var isTestingExim = false
+    @State private var eximTestResult: String?
+
     var body: some View {
         NavigationStack {
             List {
@@ -1606,6 +2116,58 @@ struct SettingsSheet: View {
 
                     Toggle("키패드 햅틱 진동", isOn: $vm.hapticEnabled)
                         .tint(.orange)
+                }
+
+                Section {
+                    HStack {
+                        Group {
+                            if showAPIKey {
+                                TextField("수출입은행 authkey 입력", text: $vm.eximAuthKey)
+                            } else {
+                                SecureField("수출입은행 authkey 입력", text: $vm.eximAuthKey)
+                            }
+                        }
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+
+                        Button {
+                            showAPIKey.toggle()
+                        } label: {
+                            Image(systemName: showAPIKey ? "eye.slash" : "eye")
+                                .foregroundStyle(.gray)
+                        }
+                        .buttonStyle(.borderless)
+                    }
+
+                    Button {
+                        isTestingExim = true
+                        eximTestResult = nil
+                        Task {
+                            let msg = await vm.testEximbankConnection()
+                            eximTestResult = msg
+                            isTestingExim = false
+                        }
+                    } label: {
+                        HStack {
+                            Text("수출입은행 API 연결 테스트")
+                                .foregroundStyle(.orange)
+                            Spacer()
+                            if isTestingExim {
+                                ProgressView()
+                            }
+                        }
+                    }
+                    .disabled(isTestingExim)
+
+                    if let msg = eximTestResult {
+                        Text(msg)
+                            .font(.caption)
+                            .foregroundStyle(msg.contains("성공") ? Color.green : Color.red)
+                    }
+                } header: {
+                    Text("서브 환율 API (한국수출입은행)")
+                } footer: {
+                    Text("메인 Yahoo Finance가 응답하지 않을 때 자동 전환됩니다. 한국수출입은행 Open API(koreaexim.go.kr)에서 무료 인증키를 발급받아 입력해 주세요. (영업일 오전 11시경 갱신 · 주말/공휴일 자동 직전 영업일 조회)")
                 }
 
                 if !vm.customRates.isEmpty {
@@ -1628,10 +2190,12 @@ struct SettingsSheet: View {
                     }
                 }
 
-                Section("환율 데이터") {
-                    LabeledContent("출처", value: "ExchangeRate-API / jsDelivr")
-                    if let updated = vm.lastUpdated {
-                        LabeledContent("마지막 동기화", value: updated.formatted(date: .abbreviated, time: .shortened))
+                Section("현재 환율 상태") {
+                    LabeledContent("메인 API", value: "Yahoo Finance Chart (실시간)")
+                    LabeledContent("서브 API", value: "한국수출입은행 (oapi)")
+                    LabeledContent("현재 출처", value: vm.activeRateInfo.isCustom ? "자체 환율" : vm.marketRateInfo.source.shortLabel)
+                    if vm.marketRateInfo.source != .fallback {
+                        LabeledContent("마지막 동기화", value: vm.marketRateInfo.updatedAt.formatted(date: .abbreviated, time: .shortened))
                     }
                 }
             }

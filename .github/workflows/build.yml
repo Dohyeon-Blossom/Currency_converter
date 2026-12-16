@@ -17,8 +17,90 @@ jobs:
 
       - name: Xcode 프로젝트 생성
         run: |
-          mkdir -p Sources
+          mkdir -p Sources/Assets.xcassets/AppIcon.appiconset
           cp Currency_converter.swift Sources/
+
+          cat << 'EOF' > Sources/Assets.xcassets/Contents.json
+          {
+            "info" : {
+              "author" : "xcode",
+              "version" : 1
+            }
+          }
+          EOF
+
+          # 1) 앱 아이콘 자동 설정 (icon.png 또는 icon.jpg)
+          ICON_SRC=""
+          if [ -f "icon.png" ]; then
+            ICON_SRC="icon.png"
+          elif [ -f "icon.jpg" ]; then
+            ICON_SRC="icon.jpg"
+          elif [ -f "icon.jpeg" ]; then
+            ICON_SRC="icon.jpeg"
+          fi
+
+          if [ -n "$ICON_SRC" ]; then
+            sips -s format png -z 1024 1024 "$ICON_SRC" --out Sources/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+            cat << 'EOF' > Sources/Assets.xcassets/AppIcon.appiconset/Contents.json
+          {
+            "images" : [
+              {
+                "filename" : "AppIcon.png",
+                "idiom" : "universal",
+                "platform" : "ios",
+                "size" : "1024x1024"
+              }
+            ],
+            "info" : {
+              "author" : "xcode",
+              "version" : 1
+            }
+          }
+          EOF
+          else
+            cat << 'EOF' > Sources/Assets.xcassets/AppIcon.appiconset/Contents.json
+          {
+            "images" : [
+              {
+                "idiom" : "universal",
+                "platform" : "ios",
+                "size" : "1024x1024"
+              }
+            ],
+            "info" : {
+              "author" : "xcode",
+              "version" : 1
+            }
+          }
+          EOF
+          fi
+
+          # 2) 앱 내부에서 쓸 일반 이미지 자동 등록
+          shopt -s nullglob nocaseglob
+          for img in *.png *.jpg *.jpeg images/*.png images/*.jpg images/*.jpeg; do
+            filename=$(basename "$img")
+            lower_name=$(echo "$filename" | tr '[:upper:]' '[:lower:]')
+            if [ "$lower_name" = "icon.png" ] || [ "$lower_name" = "icon.jpg" ] || [ "$lower_name" = "icon.jpeg" ]; then
+              continue
+            fi
+            name="${filename%.*}"
+            mkdir -p "Sources/Assets.xcassets/${name}.imageset"
+            cp "$img" "Sources/Assets.xcassets/${name}.imageset/$filename"
+            cat << EOF > "Sources/Assets.xcassets/${name}.imageset/Contents.json"
+          {
+            "images" : [
+              {
+                "filename" : "$filename",
+                "idiom" : "universal"
+              }
+            ],
+            "info" : {
+              "author" : "xcode",
+              "version" : 1
+            }
+          }
+          EOF
+          done
 
           cat << 'EOF' > project.yml
           name: CurrencyConverter
@@ -36,7 +118,8 @@ jobs:
                 base:
                   PRODUCT_BUNDLE_IDENTIFIER: com.example.CurrencyConverter
                   GENERATE_INFOPLIST_FILE: YES
-                  INFOPLIST_KEY_CFBundleDisplayName: "Currency Converter"
+                  INFOPLIST_KEY_CFBundleDisplayName: "변환기"
+                  ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
                   INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
                   INFOPLIST_KEY_UILaunchScreen_Generation: YES
                   INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
